@@ -62,7 +62,16 @@ main { width: min(100% - 48px, 1520px); max-width: 1520px; padding: 32px 0 64px;
   #gallery .gallery-block:first-of-type .photo-grid img { margin-bottom: 10px; }
   #gallery .gallery-block:nth-of-type(2) .photo-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
 }
+.record-row {
+    grid-template-columns: minmax(0, 1fr)
+                           minmax(0, 1fr)
+                           20%;
+}
 
+.record-row .player-profile-link {
+    justify-self: start;
+    text-align: left;
+}
 </style>
 <style>
 /* Map showcase: large readable previews; community gallery below */
