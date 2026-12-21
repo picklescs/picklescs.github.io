@@ -129,6 +129,45 @@ main { width: min(100% - 48px, 1520px); max-width: 1520px; padding: 32px 0 64px;
 .leaderboard-pagination button:disabled{opacity:.4;cursor:default}
 .leaderboard-pagination .page-info{color:var(--muted);padding:0 8px}
 </style>
+
+<style>
+/* Map previews, player profiles and community statistics. Original layout retained. */
+.server-map-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,34%);align-items:stretch;gap:14px;margin-top:14px}
+.server-map-row .numbers{margin-top:0;align-items:center}
+.server-map-row .numbers strong{overflow-wrap:anywhere}
+.map-preview{position:relative;aspect-ratio:16/9;min-width:0;border:1px solid var(--line);border-radius:6px;background:var(--bg);overflow:hidden;display:grid;place-items:center}
+.map-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.map-preview span{font-size:11px;color:var(--muted);text-align:center;padding:8px}
+.map-preview img[hidden],.map-preview span[hidden],.profile-steam[hidden]{display:none}
+.community-stats{margin-top:36px}
+.community-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.community-total{padding:17px 20px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.community-total small{display:block;color:var(--muted);font-size:12px}
+.community-total strong{font-size:23px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.community-records{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:18px 20px;margin-top:14px}
+.community-records h3{margin:0 0 8px;font-size:17px}
+.record-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:16px;border-top:1px solid var(--line);padding:10px 0;font-size:13px}
+.record-row:first-child{border-top:0}
+.record-value{font-weight:700;color:var(--lime);text-align:right;font-variant-numeric:tabular-nums}
+.player-profile-link{border:0;background:none;padding:0;text-align:left;color:inherit;font:inherit;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.player-profile-link:hover{text-decoration:underline;color:var(--lime)}
+.player-profile-link:focus-visible,.profile-close:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.player-profile{width:min(550px,calc(100% - 32px));max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:#f7f9f5;padding:24px;box-sizing:border-box}
+.player-profile::backdrop{background:#050a07c9}
+.profile-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.profile-head h2{margin:0;overflow-wrap:anywhere;font-size:25px}
+.profile-close{background:transparent;border:1px solid var(--line);border-radius:5px;color:white;padding:6px 12px;white-space:nowrap}
+.profile-rank{color:var(--lime);font-weight:700;margin:6px 0 0}
+.profile-steamid{font:12px monospace;color:var(--muted);overflow-wrap:anywhere}
+.profile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:20px 0;border-radius:5px;overflow:hidden}
+.profile-stat{background:var(--bg);padding:12px}
+.profile-stat small{display:block;font-size:12px;color:var(--muted)}
+.profile-stat strong{font-size:19px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.profile-steam{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:10px 14px;font-weight:bold;color:var(--lime)}
+@media(max-width:820px){.community-totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.server-map-row{grid-template-columns:1fr}.map-preview{max-width:100%;aspect-ratio:16/7}.record-row{gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.community-total{padding:12px}.community-total strong{font-size:20px}.profile-stat{padding:9px}.profile-stat strong{font-size:17px}.player-profile{padding:18px}}
+</style>
+
 </head>
 <body>
 <header class="top">
@@ -225,6 +264,24 @@ main { width: min(100% - 48px, 1520px); max-width: 1520px; padding: 32px 0 64px;
 </ul>
 </section>
 </div>
+
+<section id="community-stats" class="community-stats">
+  <div class="eyebrow">PLAYER STATS</div>
+  <h2 class="heading">Community statistics</h2>
+  <p class="muted" id="community-stats-status" role="status">Loading RankMe statistics…</p>
+  <div class="community-totals">
+    <div class="community-total"><small>Ranked players</small><strong id="total-players">—</strong></div>
+    <div class="community-total"><small>Total kills</small><strong id="total-kills">—</strong></div>
+    <div class="community-total"><small>Total headshots</small><strong id="total-headshots">—</strong></div>
+    <div class="community-total"><small>Total assists</small><strong id="total-assists">—</strong></div>
+  </div>
+  <div class="community-records">
+    <h3>Server records</h3>
+    <div id="community-records-list"><p class="muted">Loading records…</p></div>
+    <p class="muted">K/D and headshot percentage records require at least 100 kills. K/D records also require at least one death.</p>
+  </div>
+</section>
+
 <section id="leaderboard">
   <div class="eyebrow">PLAYER STATS</div>
   <h2 class="heading" style="color: #ffffff;">PICKLES SERVER Leaderboard</h2>
@@ -265,23 +322,23 @@ main { width: min(100% - 48px, 1520px); max-width: 1520px; padding: 32px 0 64px;
       PICKLES and Blya being active admins
      </h2>
 <div class="photo-grid">
-<img alt="Community moments screenshot 1" loading="eager" src="/shot12.jpg"/>
-<img alt="Community moments screenshot 2" loading="eager" src="/shot20.jpg"/>
-<img alt="Community moments screenshot 3" loading="eager" src="/shot21.jpg"/>
-<img alt="Community moments screenshot 4" loading="eager" src="/shot13.jpg"/>
-<img alt="Community moments screenshot 5" loading="eager" src="/shot14.jpg"/>
-<img alt="Community moments screenshot 6" loading="eager" src="/shot15.jpg"/>
-<img alt="Community moments screenshot 7" loading="eager" src="/shot16.jpg"/>
-<img alt="Community moments screenshot 8" loading="eager" src="/shot17.jpg"/>
-<img alt="Community moments screenshot 9" loading="eager" src="/shot18.jpg"/>
-<img alt="Community moments screenshot 10" loading="eager" src="/shot19.jpg"/>
-<img alt="Community moments screenshot 11" loading="eager" src="/shot22.jpg"/>
-<img alt="Community moments screenshot 11" loading="eager" src="/shot23.jpg"/>
-<img alt="Community moments screenshot 11" loading="eager" src="/shot24.jpg"/>
-<img alt="Community moments screenshot 11" loading="eager" src="/shot25.jpg"/>
-<img alt="Community moments screenshot 11" loading="eager" src="/shot26.jpg"/>
-<img alt="Community moments screenshot 11" loading="eager" src="/shot27.jpg"/>
-<img alt="Community moments screenshot 11" loading="eager" src="/krabby patty.png"/>
+<img alt="Community moments screenshot 1" loading="eager" src="shot12.jpg"/>
+<img alt="Community moments screenshot 2" loading="eager" src="shot20.jpg"/>
+<img alt="Community moments screenshot 3" loading="eager" src="shot21.jpg"/>
+<img alt="Community moments screenshot 4" loading="eager" src="shot13.jpg"/>
+<img alt="Community moments screenshot 5" loading="eager" src="shot14.jpg"/>
+<img alt="Community moments screenshot 6" loading="eager" src="shot15.jpg"/>
+<img alt="Community moments screenshot 7" loading="eager" src="shot16.jpg"/>
+<img alt="Community moments screenshot 8" loading="eager" src="shot17.jpg"/>
+<img alt="Community moments screenshot 9" loading="eager" src="shot18.jpg"/>
+<img alt="Community moments screenshot 10" loading="eager" src="shot19.jpg"/>
+<img alt="Community moments screenshot 11" loading="eager" src="shot22.jpg"/>
+<img alt="Community moments screenshot 11" loading="eager" src="shot23.jpg"/>
+<img alt="Community moments screenshot 11" loading="eager" src="shot24.jpg"/>
+<img alt="Community moments screenshot 11" loading="eager" src="shot25.jpg"/>
+<img alt="Community moments screenshot 11" loading="eager" src="shot26.jpg"/>
+<img alt="Community moments screenshot 11" loading="eager" src="shot27.jpg"/>
+<img alt="Community moments screenshot 11" loading="eager" src="krabby patty.png"/>
 </div>
 </div>
 
@@ -291,6 +348,14 @@ main { width: min(100% - 48px, 1520px); max-width: 1520px; padding: 32px 0 64px;
 <footer>
    © PICKLES COMMUNITY SERVER <button type="button" class="secret-trigger" id="secret-trigger" aria-label="Reveal secret community gallery" aria-controls="community-secret" aria-expanded="false" title="?">✦</button>
   </footer>
+
+<dialog id="player-profile" class="player-profile" aria-labelledby="profile-name">
+  <div class="profile-head"><div><h2 id="profile-name">Player profile</h2><p class="profile-rank" id="profile-rank"></p></div><form method="dialog"><button class="profile-close" type="submit" autofocus>Close ✕</button></form></div>
+  <p id="profile-steamid" class="profile-steamid"></p>
+  <div id="profile-stats" class="profile-stats"></div>
+  <a class="profile-steam" id="profile-steam" target="_blank" rel="noopener noreferrer" hidden>View Steam profile ↗</a>
+</dialog>
+
 <script>
    const LIVE_API = 'https://pickles-live-servers.picklescs.workers.dev';
 const SERVERS=[{id:1,ip:'208.115.227.99:27149'},{id:2,ip:'64.31.39.170:27086'}];
@@ -320,10 +385,31 @@ async function copyConnect(ip, button){
     button._resetTimer = setTimeout(() => { button.textContent = 'Copy connect'; }, 2200);
   }
 }
-function renderCard(s){return `<article class="card" id="server-${s.id}"><h3>Server #${s.id}</h3><div class="ip">${s.ip}</div><div class="server-features"><span>EU</span><span>128 tick</span><span>10 slots</span><span>Skins</span><span>Knives</span><span>Gloves</span></div><div class="rule"></div><span class="status off" id="status-${s.id}">LOADING</span><div class="numbers"><div><small>Players</small><strong id="count-${s.id}">—</strong></div><div><small>Current map</small><strong id="map-${s.id}">—</strong></div></div><div class="check" id="check-${s.id}">Loading latest data…</div><div class="check" id="fresh-${s.id}" aria-live="polite"></div><button class="toggle" id="toggle-${s.id}" onclick="togglePlayers(${s.id})">▸ View player list</button><ul class="players" id="players-${s.id}" hidden></ul><div class="actions"><a class="btn" href="steam://connect/${s.ip}">Connect</a><button class="btn" onclick="loadServer(${s.id})">Refresh display</button><button class="btn primary" onclick="copyConnect('${s.ip}', this)">Copy connect</button></div></article>`}
+
+// Reuse genuine map screenshots from the existing gallery.
+const MAP_IMAGES = new Map(Object.entries({
+  de_cache:'hero.jpg', de_cobblestone:'shot1.jpg', de_cbble:'shot1.jpg',
+  de_overpass:'shot2.jpg', de_inferno:'shot4.jpg', de_nuke:'shot6.jpg',
+  de_train:'shot7.jpg', de_dust2:'shot8.jpg', de_ancient:'shot9.jpg',
+  cs_office:'shot10.jpg', de_mirage:'shot11.jpg'
+}));
+function updateMapPreview(id, map, online) {
+  const img=document.getElementById('map-image-'+id), label=document.getElementById('map-placeholder-'+id);
+  const key=String(map||'').trim().toLowerCase().split('/').pop();
+  const path=online?MAP_IMAGES.get(key):null;
+  if(!path){img.hidden=true;img.removeAttribute('src');img.removeAttribute('data-path');label.hidden=false;label.textContent='Map preview unavailable';return;}
+  if(img.dataset.path===path && !img.hidden)return;
+  img.hidden=true;label.hidden=false;label.textContent='Loading map preview…';
+  img.dataset.path=path;img.alt=key+' map screenshot';
+  img.onload=()=>{if(img.dataset.path===path){img.hidden=false;label.hidden=true;}};
+  img.onerror=()=>{img.hidden=true;label.hidden=false;label.textContent='Map preview unavailable';img.removeAttribute('data-path');};
+  img.src=path;
+}
+
+function renderCard(s){return `<article class="card" id="server-${s.id}"><h3>Server #${s.id}</h3><div class="ip">${s.ip}</div><div class="server-features"><span>EU</span><span>128 tick</span><span>10 slots</span><span>Skins</span><span>Knives</span><span>Gloves</span></div><div class="rule"></div><span class="status off" id="status-${s.id}">LOADING</span><div class="server-map-row"><div class="numbers"><div><small>Players</small><strong id="count-${s.id}">—</strong></div><div><small>Current map</small><strong id="map-${s.id}">—</strong></div></div><div class="map-preview"><img id="map-image-${s.id}" alt="" hidden><span id="map-placeholder-${s.id}">Map preview unavailable</span></div></div><div class="check" id="check-${s.id}">Loading latest data…</div><div class="check" id="fresh-${s.id}" aria-live="polite"></div><button class="toggle" id="toggle-${s.id}" onclick="togglePlayers(${s.id})">▸ View player list</button><ul class="players" id="players-${s.id}" hidden></ul><div class="actions"><a class="btn" href="steam://connect/${s.ip}">Connect</a><button class="btn" onclick="loadServer(${s.id})">Refresh display</button><button class="btn primary" onclick="copyConnect('${s.ip}', this)">Copy connect</button></div></article>`}
 document.getElementById('server-grid').innerHTML=SERVERS.map(renderCard).join('');
 function togglePlayers(id){const el=document.getElementById('players-'+id);el.hidden=!el.hidden;document.getElementById('toggle-'+id).textContent=(el.hidden?'▸':'▾')+' View player list'}
-async function loadServer(id){const status=document.getElementById('status-'+id),check=document.getElementById('check-'+id);try{const r=await fetch(`${LIVE_API}/?server=${id}&t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw Error('Could not load stats');const d=await r.json();const stale=d.checked_at && (Date.now()-new Date(d.checked_at).getTime()>120000);status.textContent=stale?'● STATUS OUTDATED':(d.online?'● ONLINE':'● OFFLINE');status.className='status'+(d.online&&!stale?'':' off');document.getElementById('count-'+id).textContent=d.online?`${d.numplayers??0} / ${d.maxplayers??'?'}`:'—';document.getElementById('map-'+id).textContent=d.online?safe(d.map||'Unknown'):'—';check.textContent=d.checked_at?'Last checked: '+new Date(d.checked_at).toLocaleString():(d.error||'No update time');const age=d.checked_at?(Date.now()-new Date(d.checked_at).getTime()):NaN;document.getElementById('fresh-'+id).textContent=Number.isFinite(age)?(age>600000?'⚠ Data delayed ('+Math.floor(age/60000)+' min old)':'Live API · data '+Math.max(0,Math.floor(age/60000))+' min old'):'Live API · update time unavailable';document.getElementById('players-'+id).innerHTML=(d.players||[]).filter(p=>!(id===2 && (p.name||'').trim().toUpperCase()==='PICKLES #2')).map(p=>`<li><span>${safe(p.name)}</span><strong>${safe(p.score??0)}</strong></li>`).join('')||'<li>No player data available</li>'}catch(e){status.textContent='STATUS UNAVAILABLE';status.className='status off';check.textContent='Could not contact the live server API for server '+id;document.getElementById('fresh-'+id).textContent='Will retry automatically';}}
+async function loadServer(id){const status=document.getElementById('status-'+id),check=document.getElementById('check-'+id);try{const r=await fetch(`${LIVE_API}/?server=${id}&t=${Date.now()}`,{cache:'no-store'});if(!r.ok)throw Error('Could not load stats');const d=await r.json();const stale=d.checked_at && (Date.now()-new Date(d.checked_at).getTime()>120000);status.textContent=stale?'● STATUS OUTDATED':(d.online?'● ONLINE':'● OFFLINE');status.className='status'+(d.online&&!stale?'':' off');document.getElementById('count-'+id).textContent=d.online?`${d.numplayers??0} / ${d.maxplayers??'?'}`:'—';document.getElementById('map-'+id).textContent=d.online?String(d.map||'Unknown'):'—';updateMapPreview(id,d.map,d.online&&!stale);check.textContent=d.checked_at?'Last checked: '+new Date(d.checked_at).toLocaleString():(d.error||'No update time');const age=d.checked_at?(Date.now()-new Date(d.checked_at).getTime()):NaN;document.getElementById('fresh-'+id).textContent=Number.isFinite(age)?(age>600000?'⚠ Data delayed ('+Math.floor(age/60000)+' min old)':'Live API · data '+Math.max(0,Math.floor(age/60000))+' min old'):'Live API · update time unavailable';document.getElementById('players-'+id).innerHTML=(d.players||[]).filter(p=>!(id===2 && (p.name||'').trim().toUpperCase()==='PICKLES #2')).map(p=>`<li><span>${safe(p.name)}</span><strong>${safe(p.score??0)}</strong></li>`).join('')||'<li>No player data available</li>'}catch(e){status.textContent='STATUS UNAVAILABLE';status.className='status off';updateMapPreview(id,null,false);check.textContent='Could not contact the live server API for server '+id;document.getElementById('fresh-'+id).textContent='Will retry automatically';}}
 SERVERS.forEach(s=>loadServer(s.id));setInterval(()=>SERVERS.forEach(s=>loadServer(s.id)),30000);
   </script>
 <div class="photo-lightbox" id="photo-lightbox" onclick="this.classList.remove('open')"><button aria-label="Close enlarged image" type="button">Close ✕</button><img alt="Enlarged gallery image" id="enlarged-photo"/></div>
@@ -356,6 +442,61 @@ function steamProfile(id){
  if(/^7656119\d{10}$/.test(String(id??'')))return 'https://steamcommunity.com/profiles/'+id;
  return null;
 }
+
+function profileButton(p){
+  const button=document.createElement('button');
+  button.type='button';button.className='player-profile-link';
+  button.textContent=String(p.name||'Unknown Player');
+  button.title='View player statistics';
+  button.addEventListener('click',()=>openPlayerProfile(p));
+  return button;
+}
+function openPlayerProfile(p){
+  const dialog=el('player-profile');
+  el('profile-name').textContent=String(p.name||'Unknown Player');
+  el('profile-rank').textContent='Overall rank #'+fmt(p.rank);
+  el('profile-steamid').textContent=String(p.steam_id||'Steam ID unavailable');
+  const grid=el('profile-stats');grid.replaceChildren();
+  const data=[['Points',fmt(p.score)],['Kills',fmt(p.kills)],['Deaths',fmt(p.deaths)],['Assists',fmt(p.assists)],['Headshots',fmt(p.headshots)],['K/D',num(p.deaths)>0?kd(p).toFixed(2):num(p.kills)>0?'No deaths':'0.00'],['Headshot %',hs(p).toFixed(1)+'%']];
+  for(const [label,value] of data){
+    const card=document.createElement('div');card.className='profile-stat';
+    const small=document.createElement('small');small.textContent=label;
+    const strong=document.createElement('strong');strong.textContent=value;
+    card.append(small,strong);grid.append(card);
+  }
+  const link=el('profile-steam'),url=steamProfile(p.steam_id);
+  if(url){link.href=url;link.hidden=false;}else{link.removeAttribute('href');link.hidden=true;}
+  if(!dialog.open)dialog.showModal();
+}
+function renderCommunityStats(){
+  const totals={kills:0,headshots:0,assists:0};
+  for(const p of rankings)for(const k of Object.keys(totals))totals[k]+=num(p[k]);
+  el('total-players').textContent=fmt(rankings.length);
+  for(const k of Object.keys(totals))el('total-'+k).textContent=fmt(totals[k]);
+  el('community-stats-status').textContent='Combined all-time RankMe statistics from both servers.';
+  const list=el('community-records-list');list.replaceChildren();
+  const experienced=rankings.filter(p=>num(p.kills)>=100);
+  // Ratios require a nonzero denominator; exclude zero-death records.
+  const ratioPlayers=experienced.filter(p=>num(p.deaths)>0);
+  const records=[
+    ['Highest score',rankings,p=>num(p.score),v=>fmt(v)],
+    ['Most kills',rankings,p=>num(p.kills),v=>fmt(v)],
+    ['Most headshots',rankings,p=>num(p.headshots),v=>fmt(v)],
+    ['Most assists',rankings,p=>num(p.assists),v=>fmt(v)],
+    ['Best K/D',ratioPlayers,kd,v=>v.toFixed(2)],
+    ['Best headshot %',experienced,hs,v=>v.toFixed(1)+'%']
+  ];
+  for(const [label,pool,metric,format] of records){
+    const best=pool.reduce((winner,p)=>!winner||metric(p)>metric(winner)?p:winner,null);
+    const row=document.createElement('div');row.className='record-row';
+    const name=document.createElement('span');name.textContent=label;
+    const value=document.createElement('span');value.className='record-value';value.textContent=best?format(metric(best)):'—';
+    const player=best?profileButton(best):document.createElement('span');
+    if(!best)player.textContent='Not enough data';
+    row.append(name,player,value);list.append(row);
+  }
+}
+
 function renderLeaderboard(){
   const term=search.value.trim().toLowerCase();
   let matches=rankings.filter(p=>String(p.name??'').toLowerCase().includes(term)||String(p.steam_id??'').toLowerCase().includes(term));
@@ -370,7 +511,7 @@ function renderLeaderboard(){
   matches.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE).forEach(p=>{
     const row=body.insertRow();if(p.rank<=3)row.className='rank-'+p.rank;
     const values=['#'+p.rank,p.name||'Unknown Player',fmt(p.score),fmt(p.kills),fmt(p.deaths),fmt(p.assists),fmt(p.headshots),kd(p).toFixed(2),hs(p).toFixed(1)+'%'];
-    values.forEach((value,i)=>{const cell=row.insertCell();cell.textContent=value;if(i===1){cell.className='player-name';cell.title=value;const profile=steamProfile(p.steam_id);if(profile){const a=document.createElement('a');a.textContent=value;a.href=profile;a.target='_blank';a.rel='noopener noreferrer';cell.replaceChildren(a)}}});
+    values.forEach((value,i)=>{const cell=row.insertCell();cell.textContent=value;if(i===1){cell.className='player-name';cell.title=value;cell.replaceChildren(profileButton(p))}});
   });tableContainer.append(table);
   function button(label,page,disabled=false,active=false){const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=disabled;if(active)b.setAttribute('aria-current','page');b.onclick=()=>{currentPage=page;renderLeaderboard();el('leaderboard').scrollIntoView({behavior:'smooth',block:'start'})};pagination.append(b)}
   if(total>1){button('Previous',currentPage-1,currentPage===1);const start=Math.max(1,Math.min(currentPage-2,total-4));for(let p=start;p<=Math.min(total,start+4);p++)button(String(p),p,false,p===currentPage);button('Next',currentPage+1,currentPage===total)}
@@ -389,7 +530,8 @@ async function loadRankings(){
     const latest=times.length?new Date(Math.max(...times)):null;
     el('leaderboardStatus').textContent=fmt(rankings.length)+' players · '+(latest?'Last upload '+latest.toLocaleString('en-GB'):'Checked '+new Date().toLocaleTimeString('en-GB'));
     renderLeaderboard();
-  }catch(e){el('leaderboardStatus').textContent=loaded?'Refresh unavailable · Showing last loaded rankings':'Rankings temporarily unavailable · Retrying in 5 minutes';if(!loaded){tableContainer.textContent='';const empty=document.createElement('div');empty.className='rankings-empty';empty.textContent='Could not load rankings. Please try again later.';tableContainer.append(empty)}}
+    renderCommunityStats();
+  }catch(e){el('community-stats-status').textContent=loaded?'Refresh unavailable · Showing last loaded statistics':'Community statistics temporarily unavailable';if(!loaded)el('community-records-list').textContent='Could not load records.';el('leaderboardStatus').textContent=loaded?'Refresh unavailable · Showing last loaded rankings':'Rankings temporarily unavailable · Retrying in 5 minutes';if(!loaded){tableContainer.textContent='';const empty=document.createElement('div');empty.className='rankings-empty';empty.textContent='Could not load rankings. Please try again later.';tableContainer.append(empty)}}
   finally{loading=false}
 }
 search.addEventListener('input',()=>{currentPage=1;renderLeaderboard()});sort.addEventListener('change',()=>{currentPage=1;renderLeaderboard()});
