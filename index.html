@@ -22,6 +22,84 @@ main{padding:28px 0 60px}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-.
 @media(max-width:500px){html{scroll-padding-top:110px}.wrap{width:calc(100% - 28px)}.intro-head{align-items:flex-start;flex-direction:column;gap:12px}.intro-head .btn{align-self:flex-start}h1{font-size:24px}h2{font-size:21px}main{padding-top:20px}.section-head{align-items:flex-start;flex-direction:column;gap:5px}.commands-list{grid-template-columns:1fr}.search-tools{width:100%}input[type=search]{width:100%}.server-body .actions .btn{padding:8px}.footer .wrap{flex-wrap:wrap}#community-secret .photo-grid{columns:2}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
+
+/* Wide, flat community layout. */
+:root{--max:none}
+body{font:15px/1.55 Arial,Helvetica,sans-serif}
+.wrap{width:calc(100% - 56px);max-width:none;margin-inline:auto}
+.top-inner{height:64px}
+.brand{font-size:20px;letter-spacing:.8px}
+.brand small{font-size:12px}
+.top nav{font-size:14px;gap:28px}
+main{padding-top:24px}
+h1{font-size:30px;letter-spacing:-.5px}
+h2{font-size:24px}
+.intro-head{margin-bottom:12px}
+.intro{margin-bottom:28px}
+.banner{height:clamp(195px,21vw,350px);border:0;border-radius:0;object-position:center 45%}
+.section{margin-bottom:36px}
+.section-head{margin-bottom:12px}
+#server-grid{display:block;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.server-row{border:0;border-radius:0;background:transparent;padding:18px 0;min-width:0}
+.server-row+.server-row{border-top:1px solid var(--line)}
+.server-main{display:grid;grid-template-columns:minmax(210px,1.35fr) minmax(140px,.9fr) minmax(110px,.75fr) minmax(100px,.6fr) minmax(240px,auto);gap:20px;align-items:center}
+.server-name{display:flex;flex-direction:column;gap:4px;min-width:0}
+.server-name h3{font-size:19px;line-height:1.25}
+.server-name .ip{margin:0;overflow-wrap:anywhere}
+.server-label{display:block;color:var(--muted);font-size:12px;margin-bottom:3px}
+.server-map strong,.server-count strong{font-size:18px;font-weight:600;display:block;overflow-wrap:anywhere}
+.server-count .capacity{max-width:130px}
+.server-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.server-actions .btn{white-space:nowrap}
+.server-actions .primary{background:transparent;color:var(--green);border-color:#68785A}
+.server-actions .primary:hover{background:#303A2C}
+.server-row .status{font-size:12px;letter-spacing:0}
+.server-details{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:10px}
+.server-details .server-features{margin:0}
+.server-details .toggle{padding:2px 0}
+.server-details .server-times{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+.server-details .check{margin:0}
+.server-row .players{margin-top:10px;margin-bottom:0}
+.community-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;border-bottom:1px solid var(--line);padding-bottom:28px}
+.community-grid .card{background:none;border:0;border-radius:0;padding:0;overflow:visible}
+.community-grid .content-card h2{font-size:22px}
+.community-grid #discord{border-left:1px solid var(--line);padding-left:30px}
+.commands-list{gap:0 24px}
+.command,.command code{font-size:14px}
+.discord-link{width:max-content;max-width:100%;gap:30px}
+.rules{font-size:14px}
+.leaderboard-scroll{border-radius:0}
+.rankings-table{font-size:14px}
+.rankings-table th,.rankings-table td{padding:10px 15px}
+.photo-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.photo-grid img{border-radius:0}
+@media(max-width:1100px){
+ .server-main{grid-template-columns:minmax(160px,1.25fr) minmax(95px,.85fr) minmax(85px,.65fr) minmax(85px,.6fr);gap:14px}
+ .server-actions{grid-column:1/-1;justify-content:flex-start}
+ .server-details .server-times{margin-left:0}
+ .photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:800px){
+ .wrap{width:calc(100% - 32px)}
+ .top-inner{height:auto}
+ .top nav{gap:20px}
+ .server-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+ .server-name{grid-column:1/-1}
+ .server-status{grid-column:1/-1}
+ .server-actions{grid-column:1/-1}
+ .server-details{gap:10px}
+ .community-grid{grid-template-columns:1fr;gap:26px}
+ .community-grid #discord{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}
+ .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:500px){
+ .wrap{width:calc(100% - 24px)}
+ h1{font-size:25px}
+ .brand{font-size:18px}
+ .server-actions .btn{padding:8px 11px;flex:0 1 auto}
+ .server-details .server-times{gap:6px}
+ .section{margin-bottom:28px}
+}
 </style>
 </head>
 <body>
@@ -31,11 +109,11 @@ main{padding:28px 0 60px}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-.
 </div></header>
 <main class="wrap">
 <section class="intro">
-<div class="intro-head"><div><h1>Counter-Strike: Global Offensive</h1><p>Community servers · Player rankings · Custom maps</p></div><a class="btn" href="https://discord.gg/kJKVhaW4Fr" target="_blank" rel="noopener">Join Discord ↗</a></div>
+<div class="intro-head"><div><h1>Counter-Strike: Global Offensive</h1></div></div>
 <img class="banner" src="hero.jpg" alt="CS:GO map screenshot" fetchpriority="high">
 </section>
 <section id="servers" class="section">
-<div class="section-head"><div><h2>Server status</h2><p>Current maps, player counts and who's playing.</p></div><span class="section-note">Refreshes every 30 seconds</span></div>
+<div class="section-head"><div><h2>Server status</h2></div><span class="section-note">Refreshes every 30 seconds</span></div>
 <div class="grid" id="server-grid"></div>
 </section>
 
@@ -108,7 +186,7 @@ const num = v => Number.isFinite(Number(v)) ? Number(v) : 0;
 const fmt = v => num(v).toLocaleString('en-GB');
 el('commands-list').innerHTML=COMMANDS.map(([name,cmd])=>'<div class="command"><span>'+safe(name)+'</span><code>'+safe(cmd)+'</code></div>').join('');
 function renderCard(s) {
-  return '<article class="card" id="server-'+s.id+'"><div class="server-cover"><h3>PICKLES #'+s.id+'</h3><span class="status off" id="status-'+s.id+'">LOADING</span></div><div class="server-body"><div class="ip">'+s.ip+'</div><div class="server-stats"><div><small>Players</small><strong id="count-'+s.id+'">—</strong><div class="capacity" aria-hidden="true"><span id="capacity-'+s.id+'"></span></div></div><div><small>Current map</small><strong id="map-'+s.id+'">—</strong></div></div><div class="server-features"><span>EU</span><span>128 tick</span><span>10 slots</span><span>Skins</span><span>Knives</span><span>Gloves</span></div><button type="button" class="toggle" id="toggle-'+s.id+'" aria-controls="players-'+s.id+'" aria-expanded="false">▸ View player list</button><ul class="players" id="players-'+s.id+'" hidden></ul><div class="actions"><a class="btn primary" href="steam://connect/'+s.ip+'">Connect ↗</a><button class="btn" type="button" id="copy-'+s.id+'">Copy connect</button><button class="btn refresh" type="button" id="refresh-'+s.id+'" aria-label="Refresh server '+s.id+'" title="Refresh server">↻</button></div><div class="check" id="check-'+s.id+'">Loading latest data…</div><div class="check" id="fresh-'+s.id+'"></div></div></article>';
+  return '<article class="server-row" id="server-'+s.id+'"><div class="server-main"><div class="server-name"><h3>PICKLES #'+s.id+'</h3><div class="ip">'+s.ip+'</div></div><div class="server-map"><span class="server-label">Map</span><strong id="map-'+s.id+'">—</strong></div><div class="server-count"><span class="server-label">Players</span><strong id="count-'+s.id+'">—</strong><div class="capacity" aria-hidden="true"><span id="capacity-'+s.id+'"></span></div></div><div class="server-status"><span class="status off" id="status-'+s.id+'">LOADING</span></div><div class="server-actions"><a class="btn primary" href="steam://connect/'+s.ip+'">Connect ↗</a><button class="btn" type="button" id="copy-'+s.id+'">Copy connect</button><button class="btn refresh" type="button" id="refresh-'+s.id+'" aria-label="Refresh server '+s.id+'" title="Refresh server">↻</button></div></div><div class="server-details"><div class="server-features"><span>EU</span><span>128 tick</span><span>10 slots</span><span>Skins</span><span>Knives</span><span>Gloves</span></div><button type="button" class="toggle" id="toggle-'+s.id+'" aria-controls="players-'+s.id+'" aria-expanded="false">▸ View player list</button><div class="server-times"><div class="check" id="check-'+s.id+'">Loading latest data…</div><div class="check" id="fresh-'+s.id+'"></div></div></div><ul class="players" id="players-'+s.id+'" hidden></ul></article>';
 }
 el('server-grid').innerHTML=SERVERS.map(renderCard).join('');
 async function copyConnect(ip, button) {
